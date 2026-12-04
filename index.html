@@ -232,7 +232,7 @@ footer a:hover{color:var(--ink)}
     </nav>
     <span class="grow"></span>
     <a class="btn sm" href="https://github.com/lucid-ac/Lucid">GitHub</a>
-    <a class="btn sm primary" href="https://github.com/lucid-ac/Lucid/releases/latest">Download</a>
+    <a class="btn sm primary" href="https://github.com/lucid-ac/Lucid/releases/latest/download/Lucid.exe" download>Download</a>
   </div>
 </header>
 
@@ -245,7 +245,7 @@ footer a:hover{color:var(--ink)}
         <h1>See what's really <span>on the PC.</span></h1>
         <p class="lede">Lucid finds Roblox executors, externals and loaders, even ones deleted minutes before the check, and catches the tricks people use to hide them. It only reads, never goes online, and every line of code is public.</p>
         <div class="cta">
-          <a class="btn big primary" href="https://github.com/lucid-ac/Lucid/releases/latest/download/Lucid.exe">
+          <a class="btn big primary" href="https://github.com/lucid-ac/Lucid/releases/latest/download/Lucid.exe" download>
             <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12"/></svg>Download for Windows</a>
           <a class="btn big" href="https://github.com/lucid-ac/Lucid">View the source</a>
         </div>
@@ -403,7 +403,7 @@ SHA256 hash of Lucid.exe:
       <div class="final reveal">
         <h2>Run a check in two minutes.</h2>
         <p>Free, open source and read-only. Download it only from the official Releases page.</p>
-        <div class="cta"><a class="btn big primary" href="https://github.com/lucid-ac/Lucid/releases/latest/download/Lucid.exe">Download for Windows</a><a class="btn big" href="https://github.com/lucid-ac/Lucid">View on GitHub</a></div>
+        <div class="cta"><a class="btn big primary" href="https://github.com/lucid-ac/Lucid/releases/latest/download/Lucid.exe" download>Download for Windows</a><a class="btn big" href="https://github.com/lucid-ac/Lucid">View on GitHub</a></div>
       </div>
     </div>
   </section>
@@ -612,6 +612,7 @@ document.querySelectorAll("[data-shot]").forEach(b => b.addEventListener("click"
 /* updates: read the newest release from GitHub and type it out like a terminal */
 const API = "https://api.github.com/repos/lucid-ac/Lucid/releases/latest";
 const RELEASES = "https://github.com/lucid-ac/Lucid/releases";
+const EXE = RELEASES + "/latest/download/Lucid.exe";   // downloads the file straight away
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function typeLines(box, lines, done){
   box.textContent = "";
@@ -646,7 +647,7 @@ function renderRelease(r){
   if (notes.length){ const ul = el("ul", "notes"); notes.forEach(n => ul.append(el("li", null, n))); lines.push(ul); }
   if (sha){ const d = el("div", "sha"); d.append(el("b", null, "SHA-256 of Lucid.exe"), sha); lines.push(d); }
   const act = el("div", "act");
-  const dl = el("a", "btn primary", "Download Lucid " + ver); dl.href = zip ? zip.browser_download_url : RELEASES + "/latest";
+  const dl = el("a", "btn primary", "Download Lucid " + ver); dl.href = zip ? zip.browser_download_url : EXE; dl.setAttribute("download", "");
   const rn = el("a", "btn", "Release notes"); rn.href = r.html_url || RELEASES + "/latest";
   act.append(dl, rn); lines.push(act);
   typeLines(box, lines);
@@ -654,8 +655,8 @@ function renderRelease(r){
 function updateFailed(){
   const box = document.getElementById("updBody");
   const l1 = el("div", "ln"); l1.append(el("b", null, "> "), "couldn't reach GitHub just now");
-  const l2 = el("div", "ln", "The newest version is always on the Releases page.");
-  const act = el("div", "act"); const a = el("a", "btn primary", "Open Releases"); a.href = RELEASES + "/latest"; act.append(a);
+  const l2 = el("div", "ln", "The download button always gets the newest version.");
+  const act = el("div", "act"); const a = el("a", "btn primary", "Download Lucid"); a.href = EXE; a.setAttribute("download", ""); act.append(a);
   typeLines(box, [l1, l2, act]);
 }
 let updStarted = false;
