@@ -3,388 +3,528 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenCheck: open-source PC check for Roblox communities</title>
-<meta name="description" content="OpenCheck is a free, open-source, read-only PC check for Roblox communities. It finds executors, externals, unfair FastFlags, macros and lag switches, even deleted ones. No internet access, never changes your files.">
-<meta property="og:title" content="OpenCheck">
-<meta property="og:description" content="Free, open-source, read-only PC check for Roblox communities. Never changes your files, never connects to the internet.">
-<meta property="og:image" content="img/icon-256.png">
-<meta name="theme-color" content="#121531">
-<link rel="icon" type="image/png" href="img/favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="img/icon.svg">
+<title>Lucid: the open-source PC check for Roblox communities</title>
+<meta name="description" content="Lucid finds Roblox cheats on a PC, even deleted ones, and the tricks used to hide them. Read-only, offline and open source.">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<meta property="og:title" content="Lucid: open-source PC check for Roblox">
+<meta property="og:description" content="Finds Roblox cheats, even deleted ones, and the tricks used to hide them. Read-only, offline, open source.">
+<meta property="og:image" content="img/lucid-report.jpg">
 <style>
 :root{
-  --bg:#F5F6F9; --panel:#FFFFFF; --sunk:#EEF1F5; --ink:#101628; --muted:#566074; --faint:#8790A2; --line:#E2E6EC;
-  --brand:#1A1F52; --mint:#10A37F; --mint-bright:#3BDDA8; --mint-soft:#DDF6EE; --accent:#2F5BE0; --accent-soft:#E8EEFD;
-  --flag:#C8362F; --review:#A86E06; --clean:#178A5A;
-  --shadow:0 1px 2px rgba(16,22,40,.05), 0 24px 60px -24px rgba(16,22,40,.25);
-  --ui:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
-  --display:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
-  --mono:"Cascadia Mono",Consolas,ui-monospace,Menlo,monospace;
-  --ease:cubic-bezier(.22,1,.36,1);
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0C0F15; --panel:#141820; --sunk:#10131A; --ink:#ECEFF4; --muted:#A4ACBB; --faint:#6F7889; --line:#232832;
-  --brand:#C9CFFF; --mint:#3BDDA8; --mint-bright:#5EF0C2; --mint-soft:rgba(59,221,168,.12); --accent:#7FA0FF; --accent-soft:rgba(79,116,255,.15);
-  --flag:#FF6B61; --review:#F2B84B; --clean:#3DD68C;
-  --shadow:0 0 0 1px rgba(255,255,255,.05), 0 30px 80px -24px rgba(0,0,0,.8);
+  --bg:#050608; --s1:#0C0D13; --s2:#13141C; --s3:#1B1C26;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --ink:#F2F3F8; --muted:#A3A6B8; --faint:#767A8C;
+  --a1:#5B8CFF; --a2:#8B5CF6; --ahi:#B4C6FF; --glow:rgba(124,58,237,.45);
+  --grad:linear-gradient(120deg,#3B82F6,#7C3AED);
+  --flag:#FF6B6B; --review:#FFB547; --clean:#34D399;
+  --ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
   color-scheme:dark;
-}}
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-img{max-width:100%;height:auto;display:block}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-.wrap{width:min(1120px,100% - 32px);margin:0 auto}
+h1,h2,h3,p{margin:0}
+img{max-width:100%;display:block}
+code{font-family:var(--mono);font-size:.92em}
+:focus-visible{outline:2px solid var(--ahi);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1160px,100% - 40px);margin:0 auto}
+.glowbg{position:fixed;inset:-30% -20% auto;height:80vh;background:radial-gradient(40% 50% at 30% 10%,rgba(59,130,246,.14),transparent 70%),radial-gradient(40% 50% at 75% 0%,rgba(124,58,237,.16),transparent 70%);pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px/1 var(--display);letter-spacing:-.01em}
-.nav nav{display:flex;gap:4px;margin-left:auto}
-.nav nav a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;transition:color .2s,background-color .2s}
-.nav nav a:hover{color:var(--ink);background:var(--sunk)}
-@media (max-width:760px){.nav nav a:not(.keep){display:none}}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);background:var(--panel);transition:transform .15s var(--ease),filter .2s,background-color .2s}
-.btn:hover{background:var(--sunk)}
+.nav{position:sticky;top:0;z-index:5;background:rgba(5,6,8,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:68px}
+.nav canvas{display:block;filter:drop-shadow(0 0 8px rgba(124,58,237,.4))}
+.nav nav{display:flex;gap:4px;margin-left:12px}
+.nav nav a{text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:500;padding:8px 12px;border-radius:9px;transition:color .15s,background .15s}
+.nav nav a:hover{color:var(--ink);background:var(--s2)}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);font:600 15px var(--ui);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s,box-shadow .2s,filter .2s}
+.btn:hover{background:var(--s3)}
 .btn:active{transform:scale(.98)}
-.btn.primary{background:var(--mint);border-color:transparent;color:#05261C;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 24px -12px rgba(16,163,127,.8)}
-@media (prefers-color-scheme:dark){.btn.primary{color:#04241A}}
-.btn.primary:hover{background:var(--mint);filter:brightness(1.06)}
-.btn.small{height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.btn.primary{border-color:transparent;background:var(--grad);color:#fff;box-shadow:0 10px 30px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.big{height:54px;padding:0 26px;font-size:16px;border-radius:14px}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
 
 /* hero */
-.hero{padding:64px 0 40px}
-.hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
-.hero h1{font:700 clamp(38px,5vw,60px)/1.04 var(--display);letter-spacing:-.035em;margin:18px 0 18px}
-.hero p.lede{font-size:18px;color:var(--muted);max-width:30em;margin:0 0 30px}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
-.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--faint);font-size:13.5px}
-.meta span{display:inline-flex;align-items:center;gap:7px}
-.meta i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
-.verifyline{margin:14px 0 0;color:var(--faint);font-size:13.5px;max-width:34em}
-.verifyline a{color:var(--muted);text-underline-offset:3px}
-.verifyline a:hover{color:var(--ink)}
-.verifyline code{font-size:12.5px;background:var(--sunk);padding:1px 6px;border-radius:5px}
-.final .verifyline{margin:18px auto 0;color:#8E96B4}
-.final .verifyline a{color:#C9CFE6}
-.final .verifyline a:hover{color:#fff}
-.window{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:var(--panel)}
-.window .chrome{height:34px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--faint)}
-.window .chrome img{width:16px;height:16px}
-.window .chrome span{margin-left:auto;letter-spacing:6px;color:var(--faint)}
-.shot-dark{display:none}
-@media (prefers-color-scheme:dark){.shot-light{display:none}.shot-dark{display:block}}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:36px}}
+.hero{padding:72px 0 40px}
+.hero .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.prompt{font:14px var(--mono);color:var(--ahi)}
+.prompt i{display:inline-block;width:9px;height:17px;margin-left:5px;vertical-align:-3px;background:var(--ahi);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#heroLock{display:block;margin:18px 0 26px;filter:drop-shadow(0 0 14px rgba(124,58,237,.45))}
+.hero h1{font:750 clamp(36px,5vw,58px)/1.04 var(--display);letter-spacing:-.035em}
+.hero h1 span{background:linear-gradient(90deg,#9CC2FF,#C4B5FD);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{color:var(--muted);font-size:18.5px;margin-top:18px;max-width:54ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{font-size:13px;color:var(--muted);padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.dl-note{color:var(--faint);font-size:13.5px;margin-top:14px}
+.dl-note a{color:var(--ahi)}
+.figbox{position:relative;display:grid;place-items:center;min-height:520px}
+.figbox::before{content:"";position:absolute;inset:10% 5%;border-radius:50%;background:radial-gradient(closest-side,rgba(124,58,237,.2),transparent);filter:blur(10px)}
+#heroFig{position:relative;display:block}
 
-/* proof strip */
-.proof{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
-.proof .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.proof div{padding:22px 20px}
-.proof div + div{border-left:1px solid var(--line)}
-.proof b{display:block;font:700 26px/1.1 var(--display);letter-spacing:-.02em}
-.proof span{color:var(--muted);font-size:14px}
-@media (max-width:760px){.proof .wrap{grid-template-columns:1fr 1fr}.proof div:nth-child(3){border-left:0}.proof div:nth-child(n+3){border-top:1px solid var(--line)}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px auto 0}
+.stat{padding:20px 22px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.stat b{display:block;font:750 30px/1.1 var(--display);letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:14px}
 
 /* sections */
-section.block{padding:88px 0 0}
-.kicker{color:var(--mint);font-weight:600;font-size:14px;margin:0 0 10px}
-h2{font:700 clamp(28px,3.4vw,40px)/1.12 var(--display);letter-spacing:-.028em;margin:0 0 14px;max-width:20em}
-.sub{color:var(--muted);font-size:17px;max-width:36em;margin:0 0 36px}
+section{padding:96px 0 0}
+.kicker{font:13.5px var(--mono);color:var(--ahi)}
+.sh{max-width:760px}
+.sh h2{font:750 clamp(28px,3.6vw,42px)/1.1 var(--display);letter-spacing:-.03em;margin-top:10px}
+.sh p{color:var(--muted);font-size:17.5px;margin-top:14px}
 
-/* trust grid */
-.trust{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
-.trust div{padding:26px 26px 28px}
-.trust div:nth-child(-n+3){border-bottom:1px solid var(--line)}
-.trust div:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
-.trust svg{color:var(--mint);margin-bottom:14px}
-.trust h3{font:600 17px/1.3 var(--ui);margin:0 0 6px}
-.trust p{margin:0;color:var(--muted);font-size:15px}
-@media (max-width:860px){.trust{grid-template-columns:1fr}.trust div{border-left:0!important;border-bottom:1px solid var(--line)}.trust div:last-child{border-bottom:0}}
+/* showcase */
+.show{margin-top:36px}
+.tabs{display:inline-flex;gap:4px;padding:5px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--muted);font:600 14px var(--ui);padding:9px 16px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed="true"]{background:var(--s3);color:var(--ink)}
+.window{margin-top:18px;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:var(--s1);box-shadow:0 50px 100px -40px rgba(0,0,0,.9),0 0 0 1px rgba(124,58,237,.08),0 30px 80px -50px var(--glow)}
+.window .bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:#0A0B10;font-size:13px;color:var(--faint)}
+.window .bar img{width:16px;height:16px}
+.window .bar span:last-child{margin-left:auto;letter-spacing:6px}
+.window img.shot{width:100%;height:auto;aspect-ratio:1080/720;object-fit:cover;transition:opacity .25s}
+.caption{color:var(--muted);margin-top:14px;font-size:15px;min-height:24px}
 
-/* checks */
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;list-style:none;padding:0;margin:0}
-.checks li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
-.checks b{display:block;font-weight:600}
-.checks span{color:var(--muted);font-size:15px}
-.checks .dot{width:28px;height:28px;border-radius:8px;background:var(--mint-soft);color:var(--mint);display:grid;place-items:center;font-weight:700;font-size:13px}
-@media (max-width:760px){.checks{grid-template-columns:1fr}}
+/* grids */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.card{padding:24px;border-radius:18px;background:var(--s1);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line2)}
+.card .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(108,99,255,.13);color:var(--ahi);margin-bottom:16px}
+.card h3{font:650 17.5px/1.3 var(--display)}
+.card p{color:var(--muted);font-size:15px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px}
+.list{padding:26px 28px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.list h3{display:flex;align-items:center;gap:10px;font:700 19px var(--display)}
+.list h3 i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.list ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:18px 1fr;gap:10px;color:var(--muted);font-size:15px}
+.list li b{color:var(--ink);font-weight:600}
+.list li svg{margin-top:4px;color:var(--c)}
+.never{margin-top:14px;padding:18px 24px;border-radius:16px;border:1px dashed var(--line2);color:var(--muted);font-size:15px}
+.never b{color:var(--ink)}
 
-/* how */
-.how{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start}
-.steps{list-style:none;margin:0;padding:0;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
-.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
-.steps b{display:block;font-weight:600;margin-top:3px}
-.steps span{color:var(--muted);font-size:15px}
-.note{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--accent-soft);font-size:14.5px;color:var(--ink)}
-.note b{font-weight:600}
-@media (max-width:900px){.how{grid-template-columns:1fr}}
+/* steps */
+.steps{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+.steps li{padding:24px;border-radius:18px;background:var(--s1);border:1px solid var(--line);counter-increment:s}
+.steps li::before{content:"0" counter(s);display:block;font:600 13px var(--mono);color:var(--ahi);margin-bottom:12px}
+.steps h3{font:650 17px/1.3 var(--display)}
+.steps p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.smartscreen{margin-top:14px;padding:16px 22px;border-radius:14px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.25);font-size:15px;color:var(--muted)}
+.smartscreen b{color:var(--review)}
 
-/* staff */
-.staff{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-.verdict{padding:22px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
-.verdict b{font:700 22px/1.1 var(--display);display:block;margin-bottom:8px}
-.verdict.f b{color:var(--flag)} .verdict.r b{color:var(--review)} .verdict.c b{color:var(--clean)}
-.verdict p{margin:0;color:var(--muted);font-size:15px}
-.verify{padding:24px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
-.verify h3{margin:0 0 8px;font-size:17px}
-.verify p{margin:0 0 12px;color:var(--muted);font-size:15px}
-code,pre{font-family:var(--mono);font-size:13.5px}
-pre{margin:0;padding:12px 14px;border-radius:10px;background:var(--sunk);overflow-x:auto}
-@media (max-width:860px){.staff{grid-template-columns:1fr}}
+/* verdicts and staff */
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.v{padding:24px;border-radius:18px;background:var(--s1);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);position:relative;overflow:hidden}
+.v::before{content:"";position:absolute;inset:-60% auto auto -20%;width:70%;height:200%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 14%,transparent),transparent)}
+.v b{position:relative;display:block;font:750 24px var(--display);color:var(--c)}
+.v p{position:relative;color:var(--muted);font-size:15px;margin-top:6px}
+.staff{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.term{border-radius:18px;background:#07080C;border:1px solid var(--line2);overflow:hidden}
+.term .bar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid var(--line)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:var(--s3)}
+.term pre{margin:0;padding:18px 20px;font:13.5px/1.7 var(--mono);color:var(--muted);white-space:pre-wrap;word-break:break-all}
+.term pre b{color:var(--ahi);font-weight:500}
+.term pre em{color:var(--clean);font-style:normal}
+.codecard{padding:24px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.codecard h3{font:650 17.5px var(--display)}
+.codecard p{color:var(--muted);font-size:15px;margin-top:6px}
+.codecard .code{margin-top:14px;font:700 34px/1.1 var(--mono);letter-spacing:.08em;background:linear-gradient(90deg,#9CC2FF,#C4B5FD);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* scans */
-.scanbadge{display:inline-flex;align-items:center;gap:8px;margin:18px 0 0;padding:6px 12px 6px 8px;border-radius:999px;background:var(--mint-soft);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none;transition:filter .2s}
-.scanbadge:hover{filter:brightness(.97)}
-.scanbadge svg{color:var(--mint)}
-.scans{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.scan{position:relative;display:flex;flex-direction:column;padding:24px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
-.scan:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--mint) 45%,var(--line));box-shadow:0 18px 40px -24px rgba(16,163,127,.55)}
-.scan .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
-.scan .name{font-weight:600;font-size:15px}
-.scan .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--mint-soft);color:var(--clean);font-size:12.5px;font-weight:700}
-.scan .big{font:700 40px/1 var(--display);letter-spacing:-.03em}
-.scan .big small{font-size:22px;color:var(--faint);font-weight:600}
-.scan .what{color:var(--muted);font-size:14.5px;margin:8px 0 22px}
-.scan .what a{color:var(--ink);text-underline-offset:3px}
-.scan .go{margin-top:auto;color:var(--muted);font-size:14px;font-weight:600}
-.scan:hover .go{color:var(--ink)}
-.scan .go span{display:inline-block;transition:transform .25s var(--ease)}
-.scan:hover .go span{transform:translateX(3px)}
-.engines{margin:22px 0 0;padding:22px 24px;border-radius:16px;border:1px solid var(--line);background:var(--sunk)}
-.engines p{margin:0 0 12px;color:var(--muted);font-size:14px}
-.engines ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-.engines li{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;font-weight:500}
-.engines li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint)}
-.hashline{margin:16px 0 0;color:var(--faint);font-size:13.5px}
-.hashline code{font-size:12.5px;background:var(--sunk);padding:2px 7px;border-radius:6px;word-break:break-all}
-@media (max-width:860px){.scans{grid-template-columns:1fr}}
+.scans{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:36px}
+.pending{padding:28px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.pending h3{font:700 22px var(--display)}
+.pending p{color:var(--muted);margin-top:8px}
+.fp{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:13px var(--mono);color:var(--muted);word-break:break-all}
+.fp b{display:block;font:600 12px var(--ui);color:var(--faint);margin-bottom:4px}
+.engines{padding:28px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.engines p{color:var(--muted);font-size:15px}
+.engines ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.engines li{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--s2);color:var(--muted)}
 
 /* faq */
-.faq{border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-weight:600;font-size:17px;position:relative}
+.faq{margin-top:36px;display:grid;gap:10px;max-width:860px}
+.faq details{border-radius:14px;background:var(--s1);border:1px solid var(--line);transition:border-color .2s}
+.faq details[open]{border-color:var(--line2)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:18px 22px;font:600 16.5px var(--ui)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";position:absolute;right:6px;top:28px;width:9px;height:9px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:transform .3s var(--ease)}
-.faq details[open] summary::after{transform:rotate(-135deg);top:32px}
-.faq p{margin:0 0 20px;color:var(--muted);max-width:44em}
+.faq summary svg{margin-left:auto;flex:none;color:var(--faint);transition:transform .25s var(--ease)}
+.faq details[open] summary svg{transform:rotate(45deg);color:var(--ahi)}
+.faq details p{padding:0 22px 20px;color:var(--muted)}
 
-/* final cta */
-.final{margin:96px 0 0;padding:56px 32px;border-radius:24px;background:#121531;color:#EEF1FA;text-align:center;position:relative;overflow:hidden}
-.final::before{content:"";position:absolute;inset:-40% -10% auto;height:120%;background:radial-gradient(closest-side,rgba(59,221,168,.22),transparent);pointer-events:none}
-.final > *{position:relative}
-.final img{width:72px;height:72px;margin:0 auto 18px}
-.final h2{margin:0 auto 12px;color:#fff}
-.final p{color:#B8BFD6;margin:0 auto 26px;max-width:32em}
-.final .btn:not(.primary){background:transparent;color:#EEF1FA;border-color:rgba(255,255,255,.2)}
-.final .btn:not(.primary):hover{background:rgba(255,255,255,.08)}
-.final .ctas{justify-content:center;margin:0}
-
-footer{padding:48px 0 56px;color:var(--faint);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
-footer nav{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
+/* end */
+.final{margin:110px 0 0;padding:64px 40px;border-radius:28px;text-align:center;background:radial-gradient(60% 120% at 50% 0%,rgba(124,58,237,.22),transparent 70%),var(--s1);border:1px solid var(--line2)}
+.final h2{font:750 clamp(30px,4vw,46px)/1.1 var(--display);letter-spacing:-.03em}
+.final p{color:var(--muted);font-size:17.5px;margin-top:12px}
+.final .cta{justify-content:center}
+footer{padding:56px 0 48px;color:var(--faint);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 footer a{color:var(--muted);text-decoration:none}
 footer a:hover{color:var(--ink)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:960px){
+  .hero .split{grid-template-columns:1fr}.figbox{min-height:380px}
+  .stats,.steps{grid-template-columns:repeat(2,1fr)}
+  .grid3,.verdicts{grid-template-columns:1fr 1fr}
+  .two,.staff,.scans{grid-template-columns:1fr}
+  .nav nav{display:none}
+}
+@media (max-width:600px){
+  .grid3,.verdicts,.stats,.steps{grid-template-columns:1fr}
+  .hero{padding-top:44px}.tabs{flex-wrap:wrap}
+  .nav .btn:not(.primary){display:none}.nav .wrap{gap:12px}
+  .final{padding:44px 22px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="glowbg" aria-hidden="true"></div>
 
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#top"><img src="img/icon.svg" width="30" height="30" alt="">OpenCheck</a>
-    <nav aria-label="Main">
-      <a href="#trust">Why trust it</a>
-      <a href="#scans">Scans</a>
-      <a href="#checks">What it checks</a>
-      <a href="#staff">For staff</a>
-      <a href="#faq">FAQ</a>
-      <a class="keep" href="https://github.com/OpenCheck-app/OpenCheck">GitHub</a>
+    <a href="#top" aria-label="Lucid, back to top"><canvas id="navLock" role="img" aria-label="Lucid"></canvas></a>
+    <nav aria-label="Sections">
+      <a href="#app">The app</a><a href="#catches">What it catches</a><a href="#trust">Why trust it</a><a href="#staff">For staff</a><a href="#faq">FAQ</a>
     </nav>
-    <a class="btn primary small" href="https://github.com/OpenCheck-app/OpenCheck/releases/latest/download/OpenCheck.zip" download>Download</a>
+    <span class="grow"></span>
+    <a class="btn sm" href="https://github.com/OpenCheck-app/OpenCheck">GitHub</a>
+    <a class="btn sm primary" href="https://github.com/OpenCheck-app/OpenCheck/releases/latest">Download</a>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero">
-    <div class="wrap">
+  <section class="hero" style="padding-top:72px">
+    <div class="wrap split">
       <div>
-        <img src="img/icon.svg" width="64" height="64" alt="OpenCheck icon">
-        <a class="scanbadge" href="#scans"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 10.4l2.7 2.7L14.2 7.3"/></svg>Scanned clean by 70 antivirus engines</a>
-        <h1>The PC check players can actually trust.</h1>
-        <p class="lede">OpenCheck finds Roblox executors, externals, unfair FastFlags, macros and lag switches, even ones that were deleted. It only reads, never connects to the internet, and every line of code is public.</p>
-        <div class="ctas">
-          <a class="btn primary" href="https://github.com/OpenCheck-app/OpenCheck/releases/latest/download/OpenCheck.zip" download>
-            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 3v10m-4-4l4 4 4-4M4 16h12"/></svg>
-            Download for Windows
-          </a>
-          <a class="btn" href="https://github.com/OpenCheck-app/OpenCheck">
-            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 6L3 10l4 4M13 6l4 4-4 4"/></svg>
-            View the source
-          </a>
+        <div class="prompt">&gt; lucid --check<i></i></div>
+        <canvas id="heroLock" role="img" aria-label="Lucid"></canvas>
+        <h1>See what's really <span>on the PC.</span></h1>
+        <p class="lede">Lucid finds Roblox executors, externals and loaders, even ones deleted minutes before the check, and catches the tricks people use to hide them. It only reads, never goes online, and every line of code is public.</p>
+        <div class="cta">
+          <a class="btn big primary" href="https://github.com/OpenCheck-app/OpenCheck/releases/latest/download/Lucid.zip">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12"/></svg>Download for Windows</a>
+          <a class="btn big" href="https://github.com/OpenCheck-app/OpenCheck">View the source</a>
         </div>
-        <div class="meta"><span><i></i>Free</span><span><i></i>Windows 10 and 11</span><span><i></i>No install</span><span><i></i>MIT license</span></div>
-        <p class="verifyline">Downloads <code>OpenCheck.zip</code> straight from GitHub. <a href="https://github.com/OpenCheck-app/OpenCheck/releases/latest">See the release, SHA-256 and build proof</a> or <a href="https://github.com/OpenCheck-app/OpenCheck">review the code</a>.</p>
+        <div class="chips"><span>Free</span><span>Windows 10 and 11</span><span>No install</span><span>MIT license</span></div>
+        <p class="dl-note">Downloads <code>Lucid.zip</code> straight from GitHub. <a href="https://github.com/OpenCheck-app/OpenCheck/releases/latest">See the release, SHA-256 and build proof</a>.</p>
       </div>
-      <div class="window" aria-label="OpenCheck results screen">
-        <div class="chrome"><img src="img/icon.svg" alt="">OpenCheck<span>— ☐ ✕</span></div>
-        <img class="shot-light" src="img/results-light.jpg" alt="OpenCheck results screen showing a Flagged verdict and a timeline of evidence" width="1680" height="1110">
-        <img class="shot-dark" src="img/results-dark.jpg" alt="OpenCheck results screen showing a Flagged verdict and a timeline of evidence" width="1680" height="1110">
+      <div class="figbox"><canvas id="heroFig" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="wrap stats">
+      <div class="stat"><b>0 bytes</b><span>ever sent over the internet</span></div>
+      <div class="stat"><b>100+</b><span>cheats and loaders on the list</span></div>
+      <div class="stat"><b>30+</b><span>ways of hiding a cheat, checked</span></div>
+      <div class="stat"><b>100%</b><span>open source, built in public</span></div>
+    </div>
+  </section>
+
+  <section id="app">
+    <div class="wrap">
+      <div class="sh reveal"><div class="kicker">// the app</div><h2>Two minutes, one clear answer.</h2><p>Start a check, watch every area tick off, then get a report your staff can read at a glance, with every piece of evidence one click away.</p></div>
+      <div class="show reveal">
+        <div class="tabs" role="group" aria-label="Screens">
+          <button type="button" data-shot="0" aria-pressed="true">Start</button>
+          <button type="button" data-shot="1" aria-pressed="false">Scan</button>
+          <button type="button" data-shot="2" aria-pressed="false">Report</button>
+          <button type="button" data-shot="3" aria-pressed="false">Recent activity</button>
+        </div>
+        <div class="window">
+          <div class="bar"><img src="img/favicon-32.png" alt=""><span>Lucid</span><span>&#8212; &#9744; &#10005;</span></div>
+          <img class="shot" id="shot" src="img/lucid-start.jpg" alt="Lucid's start screen" width="2160" height="1440">
+        </div>
+        <p class="caption" id="caption">The player types their name and the session code staff gave them, agrees, and starts.</p>
       </div>
     </div>
   </section>
 
-  <div class="proof">
+  <section id="catches">
     <div class="wrap">
-      <div><b>0 / 70</b><span>antivirus engines flagged it</span></div>
-      <div><b>0 bytes</b><span>ever sent over the internet</span></div>
-      <div><b>100+</b><span>detection rules, and growing</span></div>
-      <div><b>100%</b><span>open source, built in public</span></div>
+      <div class="sh reveal"><div class="kicker">// what it catches</div><h2>Cheats, and every trick to hide them.</h2><p>Windows keeps records of the programs that ran and the files that were deleted. Lucid reads them, lines them up on one timeline, and checks whether anyone tried to wipe or fool them.</p></div>
+      <div class="two">
+        <div class="list reveal" style="--c:var(--flag)">
+          <h3><i></i>Cheats</h3>
+          <ul>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Executors and externals.</b> Solara, Xeno, Potassium, Wave, Volcano, Velocity, Matcha, Severe, Serotonin and dozens more, plus patterns for renamed ones.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Deleted cheats.</b> The drive's change log, Prefetch, BAM, the compatibility cache and more remember them after they're gone.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Injected into Roblox.</b> Unknown files loaded inside a running Roblox, and which game a cheat was used in.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Loaders.</b> Packed, unsigned programs with cheat login systems, PowerShell one-liners and kernel driver loaders.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Lag switches and DMA.</b> Firewall rules toggled on Roblox, and DMA-style PCIe hardware.</span></li>
+          </ul>
+        </div>
+        <div class="list reveal" style="--c:var(--review)">
+          <h3><i></i>Hiding tricks</h3>
+          <ul>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Wiped records.</b> Cleared logs, a deleted change log, wiped Prefetch, program history or Amcache.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Records switched off.</b> Services, settings and policies that stop Windows recording, and recording quietly paused.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Disguises.</b> Look-alike or invisible letters, programs named like pictures, hidden file streams.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>Hiding places.</b> Hidden drives, a second Windows, locked folders, scheduled tasks, USB sticks and sandboxes.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span><b>A faked check.</b> Something injected into Lucid, a VM, a debugger, or an edited report.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="never reveal"><b>Never reported:</b> Bloxstrap, Fishstrap and other launchers, FastFlag files, macros, VPNs and USB drives. Lucid only reports cheats and tampering.</div>
     </div>
-  </div>
+  </section>
 
-  <section class="block" id="trust">
+  <section id="trust">
     <div class="wrap">
-      <h2>Built so nobody has to take our word for it.</h2>
-      <p class="sub">Fake "PC checkers" that steal accounts are everywhere. OpenCheck is designed to be the opposite, and every promise below is checked automatically on every build.</p>
-      <div class="trust">
-        <div><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5z"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg><h3>Read-only</h3><p>It only looks. It never deletes, moves or changes a single file or setting on your PC.</p></div>
-        <div><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 3l14 14M8.2 8.3A3 3 0 0 0 7 10.7M5.4 5.6A7.5 7.5 0 0 0 3 8.4M11.9 6.2A7.5 7.5 0 0 1 17 8.4M10 15h.01"/></svg><h3>Works offline</h3><p>There is no internet code in the app. Your report only leaves your PC if you copy or save it yourself.</p></div>
-        <div><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M10 2.5l6 2.5v4.5c0 4-2.7 6.8-6 8-3.3-1.2-6-4-6-8V5z"/></svg><h3>Private</h3><p>No passwords, browsing, Discord, photos or documents. It compares file names to a cheat list, and your Windows name is hidden.</p></div>
-        <div><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 6L3 10l4 4M13 6l4 4-4 4"/></svg><h3>Open source</h3><p>Every line is public on GitHub. Anyone can read exactly what it does before running it.</p></div>
-        <div><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 10.5l3.5 3.5L16 6"/></svg><h3>Safety tested</h3><p>Automated tests read the app's own code. Anything that could delete, change or upload fails the build.</p></div>
-        <div><svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M6 9V6.5a4 4 0 0 1 8 0V9M5 9h10v8H5zM10 12v2"/></svg><h3>Verifiable</h3><p>GitHub builds every release from the public code and signs proof of it. Each report shows the app's fingerprint.</p></div>
+      <div class="sh reveal"><div class="kicker">// why trust it</div><h2>Built so nobody has to take our word for it.</h2><p>Fake "PC checkers" that steal accounts are everywhere. Lucid is the opposite, and every promise below is checked automatically on every build.</p></div>
+      <div class="grid3">
+        <div class="card reveal"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M10 2.5l6 2.5v4.5c0 4-2.7 6.9-6 8-3.3-1.1-6-4-6-8V5z"/></svg></div><h3>Read-only</h3><p>It only looks. It never deletes, moves or changes a file or setting.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M3 3l14 14M7.5 9.5a3.5 3.5 0 0 0 3 3M4 7.5c3.5-3.3 8.5-3.3 12 0"/></svg></div><h3>Works offline</h3><p>There's no internet code in the app. The report only leaves the PC if the player shares it.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path fill="none" stroke="currentColor" stroke-width="1.9" d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg></div><h3>Private</h3><p>No passwords, browsing, Discord, photos or documents. Recent activity shows on screen only and is never saved.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></div><h3>Open source</h3><p>Every line is public on GitHub. Anyone can read what it does before running it.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 10.5l3.5 3.5 8-8"/></svg></div><h3>Safety tested</h3><p>Tests read the app's own code. Anything that could delete, change or upload fails the build.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M13 13l4 4"/></svg></div><h3>Verifiable</h3><p>GitHub builds every release from the public code and signs proof. Microsoft Defender scans each build before it ships.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="scans">
+  <section id="how">
     <div class="wrap">
-      <p class="kicker">Independently scanned</p>
-      <h2>Tested clean by the major malware scanners.</h2>
-      <p class="sub">Every release is uploaded to independent malware scanners run by other companies. Open any report and check it yourself.</p>
-      <div class="scans">
-        <a class="scan" href="https://www.virustotal.com/gui/file/0dcae81ee26f66b87fdbd522fc0b4384470d87b2652b9005a8171bc17b0c4a31" target="_blank" rel="noopener">
-          <div class="top"><span class="name">VirusTotal</span><span class="pill"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4 10.5l3.5 3.5L16 6"/></svg>Clean</span></div>
-          <div class="big">0<small> / 70</small></div>
-          <p class="what">antivirus engines flagged it. VirusTotal is owned by Google and used by security teams everywhere.</p>
-          <span class="go">View the report <span>&rarr;</span></span>
-        </a>
-        <a class="scan" href="https://virusscan.jotti.org/en-US/filescanjob/r0tjyqycga" target="_blank" rel="noopener">
-          <div class="top"><span class="name">Jotti</span><span class="pill"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4 10.5l3.5 3.5L16 6"/></svg>Clean</span></div>
-          <div class="big">0<small> / 13</small></div>
-          <p class="what">scanners reported malware in Jotti's independent multi-engine scan.</p>
-          <span class="go">View the report <span>&rarr;</span></span>
-        </a>
-      </div>
-      <div class="engines">
-        <p>Checked by engines from the biggest names in security, including:</p>
-        <ul>
-          <li>Microsoft Defender</li><li>Kaspersky</li><li>Bitdefender</li><li>ESET</li><li>Avast</li><li>AVG</li><li>Malwarebytes</li><li>Sophos</li><li>Trend Micro</li><li>Avira</li><li>Fortinet</li><li>G DATA</li><li>Dr.Web</li><li>ClamAV</li><li>K7</li><li>Ikarus</li>
-        </ul>
-      </div>
-      <p class="hashline">These reports are for the exact file you download (version 1.0.7). Its fingerprint, SHA-256 <code>0dcae81ee26f66b87fdbd522fc0b4384470d87b2652b9005a8171bc17b0c4a31</code>, matches the release page.</p>
+      <div class="sh reveal"><div class="kicker">// how it runs</div><h2>About two minutes, start to finish.</h2></div>
+      <ol class="steps">
+        <li class="reveal"><h3>Download it fresh</h3><p>Get Lucid.zip from the official Releases page during the screenshare and unzip it.</p></li>
+        <li class="reveal"><h3>Run Lucid.exe</h3><p>Click Yes for admin. It needs admin only to read Windows' history and logs.</p></li>
+        <li class="reveal"><h3>Agree and start</h3><p>The app shows what it reads and what it never does, then checks 12 areas.</p></li>
+        <li class="reveal"><h3>Share the report</h3><p>Copy for staff or save it. The report code proves it wasn't edited.</p></li>
+      </ol>
+      <div class="smartscreen reveal"><b>Seeing "Windows protected your PC"?</b> That shows for new apps that aren't code-signed yet. Click More info, then Run anyway. Lucid never asks you to turn off your antivirus.</div>
     </div>
   </section>
 
-  <section class="block" id="checks">
+  <section id="staff">
     <div class="wrap">
-      <h2>It finds cheats even after they're deleted.</h2>
-      <p class="sub">Windows keeps records of programs that ran and files that were removed. OpenCheck reads those records and lines everything up on one timeline.</p>
-      <ul class="checks">
-        <li><span class="dot">1</span><div><b>Executors and externals</b><span>Solara, Wave, Xeno, Potassium, Volcano, Matcha, Severe and dozens more, plus patterns that catch renamed ones.</span></div></li>
-        <li><span class="dot">2</span><div><b>Program history</b><span>Prefetch, BAM, UserAssist and more, with run counts and times.</span></div></li>
-        <li><span class="dot">3</span><div><b>Deleted and renamed files</b><span>The drive's change log and the Recycle Bin, cheat names only.</span></div></li>
-        <li><span class="dot">4</span><div><b>FastFlags</b><span>Unfair flags in Roblox and every bootstrapper, FastFlag tools and downloaded flag lists.</span></div></li>
-        <li><span class="dot">5</span><div><b>Macros and lag switches</b><span>Auto clickers, AutoHotkey, Clumsy, NetLimiter and firewall rules that cut Roblox's connection.</span></div></li>
-        <li><span class="dot">6</span><div><b>Covered tracks</b><span>Cleared logs, wiped Prefetch, a reset change log, clock changes and a PC reset right before the check.</span></div></li>
-        <li><span class="dot">7</span><div><b>Antivirus history</b><span>What Windows Security caught, and folders hidden from it.</span></div></li>
-        <li><span class="dot">8</span><div><b>VMs, emulators and DMA</b><span>Whether it's running in a virtual machine, Android emulators, and DMA-style PCIe hardware.</span></div></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="block" id="how">
-    <div class="wrap how">
-      <div>
-        <h2>About two minutes, start to finish.</h2>
-        <ol class="steps">
-          <li><div><b>Download from the official page</b><span>Get OpenCheck.zip from the GitHub Releases page and unzip it.</span></div></li>
-          <li><div><b>Run OpenCheck.exe</b><span>Click Yes for admin. It needs admin only to read Windows' history and logs.</span></div></li>
-          <li><div><b>Read and agree</b><span>The app shows exactly what it reads and what it never does before it starts.</span></div></li>
-          <li><div><b>Share the report</b><span>Press Copy for Discord or Save report. You see everything first.</span></div></li>
-        </ol>
-        <p class="note"><b>Seeing "Windows protected your PC"?</b> That shows for new apps that aren't code-signed yet. Click More info, then Run anyway.</p>
+      <div class="sh reveal"><div class="kicker">// for staff</div><h2>Clear verdicts, with the evidence behind them.</h2><p>A match is evidence, not proof. Lucid shows where every finding came from and what to ask, so your team makes the call.</p></div>
+      <div class="verdicts">
+        <div class="v reveal" style="--c:var(--flag)"><b>Flagged</b><p>A cheat was found, ran, was deleted, or was injected into Roblox.</p></div>
+        <div class="v reveal" style="--c:var(--review)"><b>Needs review</b><p>No cheat by name, but signs to ask about: wiped or paused records, a hidden drive, a disguised program.</p></div>
+        <div class="v reveal" style="--c:var(--clean)"><b>Clean</b><p>Nothing found. Strong evidence, not a guarantee.</p></div>
       </div>
-      <div class="window" aria-label="OpenCheck agree screen">
-        <div class="chrome"><img src="img/icon.svg" alt="">OpenCheck<span>— ☐ ✕</span></div>
-        <img class="shot-light" src="img/agree-light.jpg" alt="The Before the check starts screen listing what OpenCheck reads and what it never does" width="1680" height="1110" loading="lazy">
-        <img class="shot-dark" src="img/scan-dark.jpg" alt="The check in progress, with a progress ring and each step finishing" width="1680" height="1110" loading="lazy">
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="staff">
-    <div class="wrap">
-      <h2>Clear verdicts, with the evidence behind them.</h2>
-      <p class="sub">A match is evidence, not proof. OpenCheck shows where every finding came from so your team makes the call.</p>
       <div class="staff">
-        <div class="verdict f"><b>Flagged</b><p>A cheat was found, ran, was deleted, or is hidden from antivirus.</p></div>
-        <div class="verdict r"><b>Needs review</b><p>No cheat names, but signs worth asking about: cleared logs, a fresh reset, a VM, macros, unfair FastFlags.</p></div>
-        <div class="verdict c"><b>Clean</b><p>Nothing matched. Strong evidence, not a guarantee.</p></div>
-      </div>
-      <div class="verify">
-        <h3>Make sure they ran the real app</h3>
-        <p>Every report starts with the app's SHA-256 fingerprint. It must match the one on the release page. You can also check GitHub's build proof yourself:</p>
-        <pre><code>gh attestation verify OpenCheck.zip --repo OpenCheck-app/OpenCheck</code></pre>
+        <div class="term reveal"><div class="bar"><i></i><i></i><i></i></div><pre><b>&gt;</b> certutil -hashfile Lucid.exe SHA256
+SHA256 hash of Lucid.exe:
+<em>matches the SHA-256 on the release page</em>
+
+<b>#</b> Checked by Windows, not by Lucid, so a
+<b>#</b> modified copy can't fake it.</pre></div>
+        <div class="codecard reveal"><h3>The report code</h3><p>Every report gets a code made from everything in it. Read it on the player's screen. If the text they paste shows a different code, it was edited. Say a session code out loud at the start, and an old report can't be passed off as today's.</p><div class="code">4C1E-9A07</div></div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="faq">
+  <section id="scans">
     <div class="wrap">
-      <h2>Questions people ask first.</h2>
-      <div class="faq">
-        <details><summary>Is it a virus?</summary><p>No. It's open source, no antivirus engine flagged it on VirusTotal (0 of 70) or Jotti (0 of 13), and every release is built by GitHub straight from the public code. You can read every line before running it.</p></details>
-        <details id="faq-sandbox"><summary>Why does a sandbox call it suspicious?</summary><p>Sandboxes judge programs by behavior, not by what they're for. OpenCheck checks whether it's running in a virtual machine and reads Windows' program history, logs and hardware list, because that's how it finds cheats. Malware does similar checks, so sandboxes tag them as "anti-VM", "evasive" or "reconnaissance". No antivirus engine flags OpenCheck, it never connects to the internet, and every line of code is public, so you can see exactly why each check is there.</p></details>
-        <details><summary>Why does it need admin?</summary><p>Windows only lets admins read Prefetch, the drive's change log and the Security event log. OpenCheck reads them and changes nothing.</p></details>
-        <details><summary>Does it send my files anywhere?</summary><p>No. The app has no internet code at all. The report only leaves your PC if you press Copy or Save and share it yourself.</p></details>
-        <details><summary>Will Bloxstrap or Fishstrap get me flagged?</summary><p>No. Bootstrappers are normal Roblox launchers. They're listed as context only and never count against anyone.</p></details>
-        <details><summary>Can it catch every cheat?</summary><p>No tool can. New and private cheats appear all the time. That's why OpenCheck also looks for behavior that's hard to hide, like deleted files, cleared logs, resets and firewall rules.</p></details>
-        <details><summary>Someone sent me a different OpenCheck file. Is it safe?</summary><p>Don't run it. The only official download is the GitHub Releases page. OpenCheck never asks you to turn off your antivirus. If a copy does, it's fake.</p></details>
+      <div class="sh reveal"><div class="kicker">// independent scans</div><h2>Scanned by the major antivirus engines.</h2><p>Every release is uploaded to VirusTotal and Jotti, which run dozens of engines from other companies. The reports for each release are linked here and on the release page.</p></div>
+      <div class="scans">
+        <div class="pending reveal"><h3>Lucid 2.0.0</h3><p>Scan reports for the new Lucid release are added here as soon as they're in. Until then, check the file yourself: compare its SHA-256 with the release page, or upload it to VirusTotal.</p>
+          <div class="fp"><b>Previous release (OpenCheck 1.0.7)</b>VirusTotal 0 / 70 and Jotti 0 / 13. <a href="https://www.virustotal.com/gui/file/0dcae81ee26f66b87fdbd522fc0b4384470d87b2652b9005a8171bc17b0c4a31" style="color:var(--ahi)">VirusTotal report</a> · <a href="https://virusscan.jotti.org/en-US/filescanjob/r0tjyqycga" style="color:var(--ahi)">Jotti report</a></div></div>
+        <div class="engines reveal"><p>Checked by engines including:</p><ul><li>Microsoft Defender</li><li>Kaspersky</li><li>Bitdefender</li><li>ESET</li><li>Avast</li><li>Malwarebytes</li><li>Sophos</li><li>Trend Micro</li><li>Avira</li><li>Fortinet</li><li>G DATA</li><li>Dr.Web</li><li>ClamAV</li><li>Ikarus</li></ul></div>
       </div>
     </div>
   </section>
 
-  <section class="wrap">
-    <div class="final">
-      <img src="img/icon.svg" alt="">
-      <h2>Run a check in two minutes.</h2>
-      <p>Free, open source and read-only. Download it only from the official Releases page.</p>
-      <div class="ctas">
-        <a class="btn primary" href="https://github.com/OpenCheck-app/OpenCheck/releases/latest/download/OpenCheck.zip" download>Download for Windows</a>
-        <a class="btn" href="https://github.com/OpenCheck-app/OpenCheck">View on GitHub</a>
+  <section id="faq">
+    <div class="wrap">
+      <div class="sh reveal"><div class="kicker">// faq</div><h2>Questions people ask first.</h2></div>
+      <div class="faq">
+        <details class="reveal"><summary>Is it a virus?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>No. It's open source, every release is built by GitHub straight from the public code, and Microsoft Defender scans each build before it ships. You can read every line before running it.</p></details>
+        <details class="reveal"><summary>Is this OpenCheck?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>Yes. OpenCheck is now Lucid: a new look, a clearer report, and more checks for the ways cheats get hidden. It's the same open-source project with the same safety rules.</p></details>
+        <details class="reveal"><summary>Why does it need admin?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>Windows only lets admins read Prefetch, the drive's change log and the Security event log. Lucid reads them and changes nothing.</p></details>
+        <details class="reveal"><summary>Does it send my files anywhere?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>No. The app has no internet code at all. The report only leaves your PC if you press Copy or Save and share it yourself. The recent-activity list is shown on screen only and is never copied or saved.</p></details>
+        <details class="reveal"><summary>Will Bloxstrap, FastFlags or a VPN get me flagged?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>No. Lucid only reports cheats and tampering. Launchers, FastFlag files, macros, VPNs and USB drives are never reported.</p></details>
+        <details class="reveal"><summary>Can it catch every cheat?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>No tool can. New and private cheats appear all the time, and a second PC or custom DMA card is out of reach for any PC check. That's why Lucid also looks for behavior that's hard to hide, like deleted programs, wiped records, injected files and disguised names.</p></details>
+        <details class="reveal"><summary>Someone sent me a different Lucid file. Is it safe?<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 4v12M4 10h12"/></svg></summary><p>Don't run it. The only official download is the GitHub Releases page. Lucid never asks you to turn off your antivirus. If a copy does, it's fake.</p></details>
       </div>
-      <p class="verifyline dark">Every release is built by GitHub from the public code. <a href="https://github.com/OpenCheck-app/OpenCheck/releases/latest">Check this release's fingerprint</a>.</p>
+
+      <div class="final reveal">
+        <h2>Run a check in two minutes.</h2>
+        <p>Free, open source and read-only. Download it only from the official Releases page.</p>
+        <div class="cta"><a class="btn big primary" href="https://github.com/OpenCheck-app/OpenCheck/releases/latest/download/Lucid.zip">Download for Windows</a><a class="btn big" href="https://github.com/OpenCheck-app/OpenCheck">View on GitHub</a></div>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>OpenCheck is open source under the MIT license. Not affiliated with Roblox Corporation.</span>
-    <nav aria-label="Footer">
-      <a href="https://github.com/OpenCheck-app/OpenCheck">Source code</a>
-      <a href="https://github.com/OpenCheck-app/OpenCheck/releases">Releases</a>
-      <a href="https://github.com/OpenCheck-app/OpenCheck/blob/main/SECURITY.md">Security policy</a>
-      <a href="https://github.com/OpenCheck-app/OpenCheck/blob/main/LICENSE">License</a>
-    </nav>
+    <span>Lucid is open source under the MIT license. Not affiliated with Roblox Corporation.</span>
+    <span class="grow"></span>
+    <a href="https://github.com/OpenCheck-app/OpenCheck">Source code</a>
+    <a href="https://github.com/OpenCheck-app/OpenCheck/releases">Releases</a>
+    <a href="https://github.com/OpenCheck-app/OpenCheck/blob/main/SECURITY.md">Security policy</a>
+    <a href="https://github.com/OpenCheck-app/OpenCheck/blob/main/LICENSE">License</a>
   </div>
 </footer>
+
+<script>
+"use strict";
+const LOCK_GRID = ["0A3b0H0k3a0n3c", "3d0v3c0H0h3d0m3c", "3e0u3c0H0i3c0m3c", "3e0u3c0H0A3c", "3e0u3c0H0A3c", "3e0d2e0j3c0k3c0f3c0d3i0b3c0d3l", "3e0d2e0j3c0k3c0f3c0b3l0a3c0b3n", "3e0d2e0j3c0k3c0f3c0a3d0e30c3c0a3d0e3d", "3e0u3c0k3c0f3c03c0l3c0a3c0g3c", "3e0u3c0k3c0f3c03c0l3c0a3c0h3b", "3e0u3c0k3c0f3c03c0l3c0a3c0g3c", "3s0g3c0l3c0d3c0b3c0k3c0a3d0e3d", "03s0f3n0a3l0c3l0a3c0b3n", "0a3r0f3n0b3j0e3j0b3c0c3m"];
+const CHAR_GRID = ["0q2e", "0l2f0a2i", "0j2e3h2c102d", "0h2a023s2a02c", "0f2c3y2d", "0f2023C2c", "0e2b3E2a02a", "0d2b3H202a", "0c2a03H3a2a02a", "0c2023F2f02a", "0b2a03z2n02a", "0b2013s2t1a02a", "0b2023k2j0a2c012c12d10102", "0b203e2q0b2b0a12b0a12b10c2", "0a1212v10201210201210b1c0c2", "0a2012v0230a10a3201a0b1c0c2a", "0a202t1b03a201023a201020i2", "0a202l1i0a3a20b3c0b320d20b2", "0a202e1o0b2b0a23c0b210d30b2", "0a201q0e202a023d10b20d30b21", "0a201i0l2a02323e201020c2310a2", "01a01b0v3h20b20c2120a2", "0210y23h20b30c2020a2", "0210u3a23l23a0c20202a", "020u3r20b2a1a02", "020e20m3s0c2020a2", "020d2a0l23q2020a2a0202", "0210c320k23q2b30a20a2b", "01a0c320d2a0d3k23d2b0202a0a2", "0a20b2a0d2b0c23c2c3g202a0a2b", "0a20b2a0c2a020a20a102a02c012b02b0c32", "0a20a2020b2a0a202023c202a02a12d0e2", "0a20a20202a0b23a023f2b", "0a20202c0c2b03h202", "0a12a0320f2a03i2b", "0b202a0g2023j202", "0n203h23b202a", "0m2a03h2a3b202", "0m2013h203c2b", "0m2023i023c202", "0m203j203d2b", "0m203j203e2b", "0m213e2b02b3f02", "0l20232a0a2a3023j2a", "0l2b013203b023j202", "0l202023203b023k02a", "0n2023203b023l02", "0n2023a03b203l202", "0n2023a023c023k02", "0n2023b023c2a3e2c0a2a", "0n2023c023c2b0i2", "0n2013a2b023c0k2a", "0n202b0d2320l2a", "0n2b020t2a", "0r2a0s2a", "0s20s21", "0s20s2a", "0s210s2", "0s20t2a", "0r2a0u2", "0r20w2", "0q2a0w2a", "0q2a0x2", "0q2a0y2", "0r2a0w12", "0s20w2", "0s20w2", "0s20w2", "0s20w2a", "0r2a0y2", "0r20z2a", "0q2a0A2", "0q20B2", "0p2a0B2", "0p20C202a1b2", "0o20H0c2a", "0n20H0f2", "0m2a0H0f2", "0m20H0g2", "0l20H0h2", "0k2d10H0b2a", "0o12a12H2a"];
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PALETTE = ["#F2F4F8", "#F2F4F8", "#9CC2FF", "#F9A8D4", "#FDE68A", "#A5F3FC", "#C4B5FD"];
+function unrle(rows){
+  return rows.map(s => {
+    let out = "", i = 0;
+    while (i < s.length){
+      const ch = s[i++]; let n = 1;
+      if (i < s.length && /[a-zA-Z]/.test(s[i])){ const k = s.charCodeAt(i++); n = k >= 97 ? k - 97 + 2 : k - 65 + 28; }
+      out += ch.repeat(n);
+    }
+    return out;
+  });
+}
+let seed = 1337;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* Each filled cell of the art is a code character. The art types itself in line by line with a cursor,
+   then the characters keep scrolling down their columns and changing, like code running. */
+const GLYPHS = "01{}[]()<>;:=+-*/#$%&|!?_~^lucidLUCIDfnrtvx0101";
+const ASPECT = 1.7;   // code characters are taller than they are wide
+class CodeArt {
+  constructor(canvas, grid, o){
+    this.c = canvas; this.ctx = canvas.getContext("2d");
+    this.rows = grid.length; this.cols = Math.max(...grid.map(r => r.length));
+    this.o = Object.assign({ speed: 1200, white: false, glyphs: GLYPHS, block: .14 }, o);
+    const G = this.o.glyphs;
+    this.cells = [];
+    grid.forEach((row, r) => { for (let c = 0; c < row.length; c++){ const v = +row[c]; if (v) this.cells.push({ r, c, v, i: r * this.cols + c, col: (rand() * PALETTE.length) | 0, g: (rand() * G.length) | 0 }); } });
+    this.colSpeed = []; this.colOff = []; this.headSpeed = []; this.headOff = [];
+    for (let c = 0; c < this.cols; c++){ this.colSpeed.push(1.5 + rand() * 4); this.colOff.push(rand() * 100); this.headSpeed.push(4 + rand() * 10); this.headOff.push(rand() * this.rows * 2); }
+    this.fill = -1; this.target = -1; this.w = 3; this.lastNow = 0; this.restart();
+  }
+  size(w){
+    this.w = w; this.h = w * ASPECT; const dpr = window.devicePixelRatio || 1;
+    const W = Math.ceil(this.cols * w), H = Math.ceil(this.rows * this.h);
+    this.c.style.width = W + "px"; this.c.style.height = H + "px";
+    this.c.width = Math.ceil(W * dpr); this.c.height = Math.ceil(H * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // a sheet of every glyph in every colour, so each frame is just copies
+    const gw = Math.ceil(w * dpr), gh = Math.ceil(this.h * dpr), colors = PALETTE.concat(["#FFFFFF"]);
+    const G = this.o.glyphs;
+    const atlas = document.createElement("canvas"); atlas.width = gw * G.length; atlas.height = gh * colors.length;
+    const a = atlas.getContext("2d"); a.textAlign = "center"; a.textBaseline = "middle";
+    a.font = "700 " + Math.max(4, gh * .95) + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
+    colors.forEach((col, y) => { a.fillStyle = col; for (let x = 0; x < G.length; x++) a.fillText(G[x], x * gw + gw / 2, y * gh + gh / 2 + gh * .04); });
+    this.atlas = atlas; this.gw = gw; this.gh = gh; this.WHITE = PALETTE.length;
+  }
+  fit(maxW, maxH){ this.size(Math.max(1.5, Math.min(maxW / this.cols, maxH / (this.rows * ASPECT)))); }
+  restart(delay){ this.t0 = performance.now() + (delay || 0); }
+  draw(now){
+    const ctx = this.ctx, w = this.w, h = this.h, o = this.o, total = this.rows * this.cols;
+    ctx.clearRect(0, 0, this.cols * w, this.rows * h);
+    const dt = Math.min(.1, Math.max(0, (now - (this.lastNow || now)) / 1000)); this.lastNow = now;
+    if (this.target < 0) this.fill = -1;
+    else if (this.fill < 0 || REDUCED) this.fill = this.target;
+    else this.fill += (this.target - this.fill) * Math.min(1, dt * 2.2);
+    const t = Math.max(0, (now - this.t0) / 1000), ts = now / 1000;
+    const typed = REDUCED ? total + 1 : t * o.speed;           // how many cells the cursor has typed so far
+    const G = this.o.glyphs, N = G.length, blk = this.o.block;
+    for (const d of this.cells){
+      if (d.i > typed) continue;
+      const justTyped = typed - d.i < this.cols * .6;
+      let g = d.g, col = d.col, a = d.v === 1 ? .38 : d.v === 2 ? .8 : .92;
+      if (!REDUCED){
+        // the code scrolls down each column, and a brighter "head" runs down it
+        g = (d.g + Math.floor(ts * this.colSpeed[d.c] + this.colOff[d.c]) - d.r * 7) % N; if (g < 0) g += N;
+        const head = (ts * this.headSpeed[d.c] + this.headOff[d.c]) % (this.rows * 2);
+        const k = head - d.r;
+        if (k >= 0 && k < 6){ a = Math.min(1, a + (1 - k / 6) * .5); if (k < 1) col = this.WHITE; }
+        else a *= .72;
+      }
+      if (justTyped){ col = this.WHITE; a = 1; g = (rand() * N) | 0; }
+      if (o.white && d.v === 2){ col = this.WHITE; a = 1; }
+      if (this.fill >= 0){
+        const above = ((this.rows - d.r) / this.rows - this.fill) * this.rows;
+        const k2 = Math.max(0, Math.min(1, (above + 1) / 6));
+        a *= 1 - k2 * .82;
+        if (above > -2 && above < 2 && !REDUCED){ a = Math.min(1, a + .4 * (1 - Math.abs(above) / 2)); col = this.WHITE; }
+      }
+      // a faint solid block behind each character keeps the shape readable
+      if (blk > 0){ ctx.globalAlpha = blk * (d.v === 1 ? .5 : 1) * Math.min(1, a + .2); ctx.fillStyle = col === this.WHITE ? "#FFFFFF" : PALETTE[col]; ctx.fillRect(d.c * w + .3, d.r * h + .3, w - .6, h - .6); }
+      ctx.globalAlpha = a;
+      ctx.drawImage(this.atlas, g * this.gw, col * this.gh, this.gw, this.gh, d.c * w, d.r * h, w, h);
+    }
+    ctx.globalAlpha = 1;
+    if (!REDUCED){
+      // the typing cursor, then a blinking one at the end
+      const done = typed > total;
+      const pos = Math.min(typed, total - 1), cr = Math.floor(pos / this.cols), cc = pos % this.cols;
+      if (!done || Math.floor(now / 550) % 2 === 0){
+        ctx.fillStyle = "#C4B5FD"; ctx.shadowColor = "#8B5CF6"; ctx.shadowBlur = 10;
+        if (done) ctx.fillRect(this.cols * w - w * .9, (this.rows - 1) * h, w * .9, h);
+        else ctx.fillRect(cc * w, cr * h, Math.max(2, w * .9), h);
+        ctx.shadowBlur = 0;
+      }
+      if (this.fill >= 0 && this.fill < .999){
+        const y = (1 - this.fill) * this.rows * h, W = this.cols * w;
+        const gr = ctx.createLinearGradient(0, 0, W, 0);
+        gr.addColorStop(0, "rgba(139,92,246,0)"); gr.addColorStop(.5, "rgba(180,198,255,.5)"); gr.addColorStop(1, "rgba(139,92,246,0)");
+        ctx.fillStyle = gr; ctx.shadowColor = "#7C3AED"; ctx.shadowBlur = 14; ctx.fillRect(0, y - .5, W, 1); ctx.shadowBlur = 0;
+      }
+    }
+  }
+}
+
+const LOGO_GLYPHS = "#$%&@0B8DMWNQ{}[]<>=+*";
+const LOCK = unrle(LOCK_GRID);
+const navArt = new CodeArt(document.getElementById("navLock"), LOCK, { speed: 1400, white: true, glyphs: LOGO_GLYPHS, block: .35 });
+const heroArt = new CodeArt(document.getElementById("heroLock"), LOCK, { speed: 900, white: true, glyphs: LOGO_GLYPHS, block: .3 });
+const figArt = new CodeArt(document.getElementById("heroFig"), unrle(CHAR_GRID), { speed: 2200, block: .16 });
+function layout(){
+  navArt.size(window.innerWidth < 600 ? 1.5 : 1.9);
+  const hw = Math.min(document.getElementById("heroLock").parentElement.clientWidth, 560);
+  heroArt.size(Math.max(1.8, hw / heroArt.cols));
+  const box = document.querySelector(".figbox");
+  figArt.fit(Math.min(box.clientWidth, 420), Math.max(360, Math.min(560, window.innerHeight * .68)));
+}
+layout(); heroArt.restart(300); figArt.restart(900);
+let resizeT = 0; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 120); });
+const arts = [navArt, heroArt, figArt];
+const onScreen = (c) => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+let last = 0;
+function frame(now){
+  if (now - last > 30 && !document.hidden){ last = now; for (const a of arts) if (onScreen(a.c)) a.draw(now); }
+  if (!REDUCED) requestAnimationFrame(frame);
+}
+if (REDUCED){ const n = performance.now(); arts.forEach(a => a.draw(n)); } else requestAnimationFrame(frame);
+
+/* screenshots */
+const SHOTS = [
+  ["img/lucid-start.jpg", "Lucid's start screen", "The player types their name and the session code staff gave them, agrees, and starts."],
+  ["img/lucid-scan.jpg", "Lucid checking a PC", "Twelve areas tick off live while the figure fills in. It's safe to keep using the PC."],
+  ["img/lucid-report.jpg", "A Lucid report", "The verdict, report code, key evidence with what to ask, a 30-day timeline and every finding."],
+  ["img/lucid-activity.jpg", "Lucid's recent activity list", "Every program from the last 7 days, deleted and running ones marked. On screen only."]
+];
+SHOTS.forEach(s => { const i = new Image(); i.src = s[0]; });
+document.querySelectorAll("[data-shot]").forEach(b => b.addEventListener("click", () => {
+  const s = SHOTS[+b.dataset.shot], img = document.getElementById("shot");
+  document.querySelectorAll("[data-shot]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  img.style.opacity = "0";
+  setTimeout(() => { img.src = s[0]; img.alt = s[1]; document.getElementById("caption").textContent = s[2]; img.style.opacity = "1"; }, 180);
+}));
+
+/* sections ease in once as they scroll into view */
+if ("IntersectionObserver" in window && !REDUCED){
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+} else document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
+</script>
 </body>
 </html>
